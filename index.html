@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IEP Agent - Provisions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :focus { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .chip { display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem; border:1px solid #d1d5db; border-radius:.75rem; cursor:pointer; user-select:none; }
+    .chip:hover{ background:#f9fafb; }
+    .chip input { width: 1rem; height: 1rem; }
+    .btn { border-radius: 0.75rem; padding: 0.5rem 1rem; font-weight: 500; color: white; }
+    .btn-build { background-color: #4A7A92; }
+    .btn-build:hover { background-color: #3d667a; }
+    .btn-copy { background-color: #879B8D; }
+    .btn-copy:hover { background-color: #6f7e72; }
+    .btn-reset { background-color: #756A85; }
+    .btn-reset:hover { background-color: #5d546a; }
+    .btn-secondary { border-radius: 0.75rem; padding: 0.4rem 0.9rem; font-weight: 500; color: white; font-size: 0.875rem; }
+    .btn-core { background-color: #4A7A92; }
+    .btn-core:hover { background-color: #3d667a; }
+    .btn-clear { background-color: #879B8D; }
+    .btn-clear:hover { background-color: #6f7e72; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+  <main class="max-w-5xl mx-auto p-6">
+    <header class="mb-6">
+      <h1 class="text-2xl font-semibold">IEP Agent - Provisions</h1>
+    </header>
+
+    <section class="bg-white rounded-2xl shadow p-5 space-y-6">
+      <!-- Student + Track -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <label class="block">
+          <span class="block text-sm font-medium">Student Name</span>
+          <input id="studentName" type="text" class="mt-1 w-full rounded-xl border border-gray-300 p-3" />
+        </label>
+
+        <fieldset class="grid grid-cols-2 gap-2">
+          <legend class="block text-sm font-medium mb-1">Track Type</legend>
+          <label class="chip">
+            <input id="trackDiploma" name="track" type="radio" checked />
+            <span>Diploma (default)</span>
+          </label>
+          <label class="chip">
+            <input id="trackAlternate" name="track" type="radio" />
+            <span>Alternate / Certificate</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <!-- Services / Provisions (checkbox list) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-semibold">Services / Provisions</h2>
+          <div class="flex gap-2">
+            <button id="selectCore" class="btn-secondary btn-core" type="button">Select Core</button>
+            <button id="clearAll" class="btn-secondary btn-clear" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="svcList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div class="mt-3 grid md:grid-cols-2 gap-3">
+          <label class="block">
+            <span class="block text-sm font-medium">Other (type label)</span>
+            <input id="svcOtherInput" type="text" class="mt-1 w-full rounded-xl border border-gray-300 p-3" placeholder="e.g., Transition, BRIDGE" />
+          </label>
+          <label class="chip mt-7 w-fit">
+            <input id="svcOtherToggle" type="checkbox" />
+            <span>Include Other</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Transportation (default No) -->
+      <fieldset>
+        <legend class="block text-sm font-medium mb-1">Transportation</legend>
+        <div class="flex flex-wrap gap-3">
+          <label class="chip">
+            <input type="radio" name="transport" id="transportNo" checked />
+            <span>Not needed (default)</span>
+          </label>
+          <label class="chip">
+            <input type="radio" name="transport" id="transportYes" />
+            <span>Special transportation is required</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Accessible Materials / AT -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <fieldset class="space-y-2">
+          <legend class="block text-sm font-medium">Accessible Materials</legend>
+          <label class="chip"><input type="checkbox" id="tts" /><span>Text-to-Speech (TTS)</span></label>
+          <label class="chip"><input type="checkbox" id="stt" /><span>Speech-to-Text (STT)</span></label>
+          <label class="chip"><input type="checkbox" id="captions" /><span>Closed Captions</span></label>
+          <label class="chip"><input type="checkbox" id="onlineCalc" /><span>Online Calculator</span></label>
+        </fieldset>
+
+        <fieldset class="space-y-2">
+          <legend class="block text-sm font-medium">Behavior / ESY</legend>
+          <label class="chip"><input type="checkbox" id="behaviorPlan" /><span>Behavior Plan</span></label>
+          <label class="chip"><input type="checkbox" id="mhtServices" /><span>Mental Health Therapist (MHT) Services</span></label>
+          <label class="chip"><input type="checkbox" id="esyNeeded" /><span>ESY needed</span></label>
+        </fieldset>
+      </div>
+
+      <!-- Output + Actions -->
+      <div>
+        <div class="flex items-center gap-3 mb-2 flex-wrap">
+          <button id="buildBtn" class="btn btn-build" type="button">Build Output</button>
+          <button id="copyBtn" class="btn btn-copy" type="button">Copy All</button>
+          <button id="resetBtn" class="btn btn-reset" type="button">Reset</button>
+          <span id="copiedNotice" class="text-sm text-green-600 hidden">Copied!</span>
+        </div>
+        <textarea id="output" rows="14" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-sm" placeholder="Click ‘Build Output’ to generate…"></textarea>
+      </div>
+    </section>
+
+    <footer class="text-xs text-gray-500 mt-6">
+      <p>Host on GitHub Pages and pin in Start.me. All fields persist locally.</p>
+    </footer>
+  </main>
+
+  <script>
+    const LS_KEY = 'iep_agent_widget_v6';
+    const $ = (s) => document.querySelector(s);
+
+    const SVC_PRESETS = [
+      'English', 'Math', 'Biology', 'Resource', 'Basic Skills', 'Speech'
+    ];
+
+    function renderServiceChips() {
+      const list = $('#svcList');
+      list.innerHTML = '';
+      SVC_PRESETS.forEach((name, idx) => {
+        const id = `svc_${idx}`;
+        const label = document.createElement('label');
+        label.className = 'chip';
+        label.innerHTML = `<input type="checkbox" id="${id}" data-name="${name}"><span>${name}</span>`;
+        list.appendChild(label);
+      });
+    }
+
+    function getState() {
+      const svcChecked = [...document.querySelectorAll('#svcList input[type="checkbox"]:checked')]
+        .map(el => el.dataset.name);
+      return {
+        studentName: $('#studentName').value.trim(),
+        track: $('#trackAlternate').checked ? 'Alternate' : 'Diploma',
+        services: svcChecked,
+        svcOtherToggle: $('#svcOtherToggle').checked,
+        svcOtherInput: $('#svcOtherInput').value.trim(),
+        transport: $('#transportYes').checked ? 'Yes' : 'No',
+        tts: $('#tts').checked,
+        stt: $('#stt').checked,
+        captions: $('#captions').checked,
+        onlineCalc: $('#onlineCalc').checked,
+        behaviorPlan: $('#behaviorPlan').checked,
+        mhtServices: $('#mhtServices').checked,
+        esyNeeded: $('#esyNeeded').checked,
+        output: $('#output').value
+      };
+    }
+
+    function setState(s) {
+      if (!s) return;
+      $('#studentName').value = s.studentName || '';
+      if (s.track === 'Alternate') $('#trackAlternate').checked = true; else $('#trackDiploma').checked = true;
+      renderServiceChips();
+      if (Array.isArray(s.services)) {
+        s.services.forEach(name => {
+          const el = [...document.querySelectorAll('#svcList input[type="checkbox"]')].find(x => x.dataset.name === name);
+          if (el) el.checked = true;
+        });
+      }
+      $('#svcOtherToggle').checked = !!s.svcOtherToggle;
+      $('#svcOtherInput').value = s.svcOtherInput || '';
+      if (s.transport === 'Yes') $('#transportYes').checked = true; else $('#transportNo').checked = true;
+      $('#tts').checked = !!s.tts;
+      $('#stt').checked = !!s.stt;
+      $('#captions').checked = !!s.captions;
+      $('#onlineCalc').checked = !!s.onlineCalc;
+      $('#behaviorPlan').checked = !!s.behaviorPlan;
+      $('#mhtServices').checked = !!s.mhtServices;
+      $('#esyNeeded').checked = !!s.esyNeeded;
+      $('#output').value = s.output || '';
+    }
+
+    function save() { localStorage.setItem(LS_KEY, JSON.stringify(getState())); }
+
+    function load() {
+      const raw = localStorage.getItem(LS_KEY);
+      renderServiceChips();
+      if (raw) {
+        try { setState(JSON.parse(raw)); } catch {}
+      }
+    }
+
+    function selectCore() {
+      const core = new Set(['English','Math','Biology']);
+      document.querySelectorAll('#svcList input[type="checkbox"]').forEach(cb => {
+        cb.checked = core.has(cb.dataset.name);
+      });
+      save();
+    }
+
+    function clearAll() {
+      document.querySelectorAll('#svcList input[type="checkbox"]').forEach(cb => cb.checked = false);
+      $('#svcOtherToggle').checked = false;
+      save();
+    }
+
+    function buildOutput() {
+      const s = getState();
+      const applied = s.track === 'Alternate';
+      const services = [...s.services];
+      if (s.svcOtherToggle && s.svcOtherInput) services.push(s.svcOtherInput);
+
+      const coreSet = new Set(['English','Math','Biology']);
+      const named = services.map(lbl => {
+        let out = lbl.trim();
+        if (applied) {
+          if (!out.toLowerCase().startsWith('applied ')) out = 'Applied ' + out;
+        } else {
+          if (coreSet.has(out) && !out.toLowerCase().startsWith('supported ')) out = 'Supported ' + out;
+        }
+        return out;
+      });
+
+      const lines = [];
+      lines.push('Student: ' + (s.studentName || '[Student Name]'));
+      lines.push('Track: ' + (applied ? 'Alternate/Certificate' : 'Diploma'));
+      lines.push('Services:');
+      if (named.length) named.forEach(x => lines.push('  - ' + x)); else lines.push('  - [Select services above]');
+      lines.push('Transportation: ' + (s.transport === 'Yes' ? 'Required' : 'Not needed'));
+
+      const am = [];
+      if (s.tts) am.push('Text-to-Speech');
+      if (s.stt) am.push('Speech-to-Text');
+      if (s.captions) am.push('Closed Captions');
+      if (s.onlineCalc) am.push('Online Calculator');
+      lines.push('Accessible Materials / AT: ' + (am.length ? am.join(', ') : 'None'));
+
+      lines.push('Behavior Plan: ' + (s.behaviorPlan ? 'Yes' : 'No'));
+      lines.push('MHT Services: ' + (s.mhtServices ? 'Yes' : 'No'));
+      lines.push('ESY: ' + (s.esyNeeded ? 'Needed' : 'Not needed'));
+
+      $('#output').value = lines.join('\n');
+      save();
+    }
+
+    document.addEventListener('input', save);
+    document.addEventListener('change', save);
+    $('#selectCore').addEventListener('click', selectCore);
+    $('#clearAll').addEventListener('click', clearAll);
+    $('#buildBtn').addEventListener('click', buildOutput);
+    $('#copyBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('#output').value || '');
+        const n = $('#copiedNotice'); n.classList.remove('hidden'); setTimeout(()=>n.classList.add('hidden'), 1200);
+      } catch { alert('Copy failed. Select and copy manually (Cmd/Ctrl+C).'); }
+    });
+    $('#resetBtn').addEventListener('click', () => { localStorage.removeItem(LS_KEY); location.reload(); });
+
+    load();
+  </script>
+</body>
+</html>
